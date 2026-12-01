@@ -10,7 +10,38 @@ from huohuo.application.use_cases.process_interaction_use_case import ProcessUse
 from huohuo.domain.entities.kizuna import KizunaState
 from huohuo.domain.entities.mood import MoodState
 from huohuo.domain.services.emotion_service import EmotionParserService
+from huohuo.domain.services.mode_service import ModeService
 from huohuo.domain.services.state_service import StateParserService
+
+
+# ── ModeService (Cerita / Imersif) ───────────────────────────────────────────
+
+def test_mode_detect_from_text():
+    assert ModeService.detect_from_text("mode cerita") == "cerita"
+    assert ModeService.detect_from_text("ayo ganti mode imersif") == "imersif"
+    assert ModeService.detect_from_text("mode story") == "cerita"
+    assert ModeService.detect_from_text("mode=chat") == "santai"
+    assert ModeService.detect_from_text("hai apa kabar") is None
+
+
+def test_mode_normalize_and_directive():
+    assert ModeService.normalize("IMMERSIVE") == "imersif"
+    assert ModeService.normalize("ngawur") == "santai"
+    assert "CERITA" in ModeService.directive("cerita").upper()
+    assert "IMERSIF" in ModeService.directive("imersif").upper()
+
+
+def test_apply_state_mode():
+    k = KizunaState.create_default()
+    k.apply_state({"mode": "cerita"})
+    assert k.mode == "cerita"
+    assert "cerita" in k.hud_text()
+
+
+def test_state_parse_includes_mode():
+    st, _ = StateParserService.parse("x <state>energi=50; mode=imersif</state>")
+    assert st["mode"] == "imersif"
+    assert st["energi"] == 50
 
 
 def test_emotion_parser_strips_unknown_leading_tag():
@@ -25,6 +56,14 @@ def test_emotion_parser_keeps_valid_tag():
     emo, clean = EmotionParserService.parse("[senyum] Halo Master")
     assert emo == "senyum"
     assert clean == "Halo Master"
+
+
+def test_emotion_parser_strips_stray_leading_bracket():
+    # Model kadang buka dengan kurung nyasar tanpa tag valid.
+    emo, clean = EmotionParserService.parse("[Mau Master ke mana saja? A-aku ikut!")
+    assert emo is None
+    assert not clean.startswith("[")
+    assert clean.startswith("Mau Master")
 
 
 # ── StateParserService ───────────────────────────────────────────────────────

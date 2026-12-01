@@ -46,6 +46,7 @@ class KizunaState:
     energi: int = 100
     aktivitas: str = "mengobrol"
     quest: str = ""
+    mode: str = "santai"  # santai | cerita | imersif
 
     def apply_state(self, state: dict) -> None:
         """Terapkan blok <state> dari balasan LLM ke keadaan ikatan (fleksibel)."""
@@ -57,12 +58,16 @@ class KizunaState:
             self.aktivitas = str(state["aktivitas"])[:60]
         if "quest" in state:
             self.quest = str(state["quest"])[:80]
+        if "mode" in state:
+            from huohuo.domain.services.mode_service import ModeService
+            self.mode = ModeService.normalize(state["mode"])
 
     def hud_text(self, mood_label: str = "") -> str:
         """Baris status kecil untuk HUD UI (energi + aktivitas + quest)."""
         bits = [f"⚡ Kizuna: Level {self.level}"]
         if mood_label:
             bits.append(mood_label)
+        bits.append(f"🎭 {self.mode}")
         bits.append(f"🔋 {self.energi}%")
         if self.aktivitas:
             bits.append(f"🎯 {self.aktivitas}")

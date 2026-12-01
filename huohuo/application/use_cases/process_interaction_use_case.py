@@ -26,6 +26,7 @@ from huohuo.domain.ports.tts_port import TTSPort
 from huohuo.domain.ports.voice_conversion_port import VoiceConversionPort
 from huohuo.domain.services.emotion_service import EmotionParserService
 from huohuo.domain.services.gaya_suara import PetaGayaSuara
+from huohuo.domain.services.mode_service import ModeService
 from huohuo.domain.services.prompt_builder_service import PromptBuilderService
 from huohuo.domain.services.state_service import StateParserService
 from huohuo.domain.services.text_speech_service import TextSpeechService
@@ -67,11 +68,19 @@ class ProcessUserInteractionUseCase:
         fakta = self.vault.load_facts()
         mood = self.vault.load_mood() or MoodState.awal()
 
-        # 2. Susun system prompt & messages (sertakan keadaan hidup utk kontinuitas)
+        # 2a. Kenali perintah mode dari chat user ("mode cerita", "ganti mode imersif", ...).
+        mode_diminta = ModeService.detect_from_text(user_text)
+        if mode_diminta and mode_diminta != kizuna.mode:
+            kizuna.mode = mode_diminta
+            self.kizuna_repo.save(kizuna)
+
+        # 2b. Susun system prompt (keadaan hidup + direktif mode untuk kontinuitas).
         ctx_ikatan = (
             kizuna.get_prompt_context()
             + "\n"
             + StateParserService.format_for_prompt(kizuna.energi, kizuna.aktivitas, kizuna.quest)
+            + "\n"
+            + ModeService.directive(kizuna.mode)
         )
         sys_prompt = PromptBuilderService.build(
             persona=persona,

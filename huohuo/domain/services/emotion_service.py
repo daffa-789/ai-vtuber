@@ -31,4 +31,6 @@ class EmotionParserService:
                 return kandidat, teks_bersih
             return None, teks_bersih
 
-        return None, clean
+        # Model kecil kadang membuka kalimat dengan kurung nyasar "[..." tanpa tag
+        # valid -> buang kurung pembuka di awal biar teks bersih.
+        return None, clean.lstrip("[").strip()

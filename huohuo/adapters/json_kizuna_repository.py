@@ -56,6 +56,7 @@ class JsonKizunaRepository(KizunaRepositoryPort):
                 energi=data.get("energi", 100),
                 aktivitas=data.get("aktivitas", "mengobrol"),
                 quest=data.get("quest", ""),
+                mode=data.get("mode", "santai"),
             )
             return state
         except Exception:
@@ -77,6 +78,7 @@ class JsonKizunaRepository(KizunaRepositoryPort):
             "energi": state.energi,
             "aktivitas": state.aktivitas,
             "quest": state.quest,
+            "mode": state.mode,
             "milestones": [
                 {
                     "level": m.level,
