@@ -2,8 +2,13 @@
 
 Adapter ini boleh MENYALAKAN proses layanan RVC, jadi risiko terbesarnya adalah
 membuat aplikasi menggantung atau crash. Yang diuji di sini adalah kontrak
-fallback-nya, bukan kualitas suaranya. Tidak ada proses nyata atau jaringan
+penahanannya, bukan kualitas suaranya. Tidak ada proses nyata atau jaringan
 yang disentuh.
+
+Kontrak sejak commit 530314e ("tunggu RVC HuoHuo sebelum tampilkan chat"):
+- RVC sengaja dinonaktifkan -> audio asli dipakai apa adanya.
+- RVC aktif tetapi layanan gagal/mati -> ``None``, artinya balasan DITAHAN
+  supaya teks tidak tampil lebih dulu daripada suaranya.
 """
 
 from pathlib import Path
@@ -28,6 +33,7 @@ class Cfg:
 
 
 MASUKAN = b"wav-asli-piper"
+WAV_HUOHUO = b"RIFF" + b"\x00" * 8  # cukup untuk lolos pemeriksaan header
 
 
 def test_rvc_nonaktif_mengembalikan_audio_asli_tanpa_http(monkeypatch):
@@ -38,8 +44,9 @@ def test_rvc_nonaktif_mengembalikan_audio_asli_tanpa_http(monkeypatch):
     assert RVCAdapter(Cfg(rvc_aktif=False)).convert(MASUKAN) == MASUKAN
 
 
-def test_audio_kosong_dilewatkan():
-    assert RVCAdapter(Cfg()).convert(b"") == b""
+def test_audio_kosong_tidak_dikonversi():
+    """Tidak ada audio masuk -> tidak ada audio keluar (bukan string kosong)."""
+    assert RVCAdapter(Cfg()).convert(b"") is None
 
 
 def test_layanan_mati_dan_auto_mulai_off_tanpa_mencoba_spawn(monkeypatch):
@@ -51,22 +58,22 @@ def test_layanan_mati_dan_auto_mulai_off_tanpa_mencoba_spawn(monkeypatch):
 
     monkeypatch.setattr(rvc_adapter.subprocess, "Popen", pseudo_popen)
     ad = RVCAdapter(Cfg(rvc_auto_mulai=False))
-    assert ad.convert(MASUKAN) == MASUKAN
+    assert ad.convert(MASUKAN) is None
     assert dipanggil["spawn"] == 0
 
 
-def test_rvc_env_tidak_ada_fallback_cepat_tanpa_menggantung(monkeypatch):
+def test_rvc_env_tidak_ada_menyerah_cepat_tanpa_menggantung(monkeypatch):
     """Python rvc-env tidak ditemukan -> harus langsung menyerah, bukan menunggu."""
     monkeypatch.setattr(
         rvc_adapter.subprocess, "Popen",
         lambda *a, **k: pytest.fail("tidak boleh spawn kalau python tidak ada"),
     )
     ad = RVCAdapter(Cfg(rvc_auto_mulai=True, rvc_python="tidak-ada/python.exe"))
-    assert ad.convert(MASUKAN) == MASUKAN
+    assert ad.convert(MASUKAN) is None
 
 
-def test_spawn_gagal_ditangkap_dan_fallback(monkeypatch, tmp_path):
-    """Python & skrip ADA, tapi Popen gagal -> harus fallback, bukan raise."""
+def test_spawn_gagal_ditangkap_dan_menahan_balasan(monkeypatch, tmp_path):
+    """Python & skrip ADA, tapi Popen gagal -> harus None, bukan raise."""
     python_palsu = tmp_path / "python.exe"
     python_palsu.write_bytes(b"")
     skrip = tmp_path / "rvc_service.py"
@@ -80,13 +87,20 @@ def test_spawn_gagal_ditangkap_dan_fallback(monkeypatch, tmp_path):
     ad = RVCAdapter(Cfg(rvc_siap_detik=2))
     ad.cfg.rvc_python = python_palsu
     ad.cfg.rvc_skrip = skrip
-    assert ad.convert(MASUKAN) == MASUKAN
+    assert ad.convert(MASUKAN) is None
 
 
 def test_konversi_berhasil_memakai_hasil_layanan(monkeypatch):
+    """Sukses -> byte dari layanan dipakai, dan diarsipkan ke folder rvc."""
+    diarsipkan = {}
+
+    def simpan_palsu(akar, tahap, data, label=None):
+        diarsipkan.update(akar=akar, tahap=tahap, data=data, label=label)
+        return None
+
     class Respons:
         status_code = 200
-        content = b"wav-timbre-huohuo"
+        content = WAV_HUOHUO
 
     class Klien:
         def __init__(self, *a, **k):
@@ -105,12 +119,17 @@ def test_konversi_berhasil_memakai_hasil_layanan(monkeypatch):
             return Respons()
 
     monkeypatch.setattr(rvc_adapter.httpx, "Client", Klien)
-    hasil = RVCAdapter(Cfg()).convert(MASUKAN)
-    assert hasil == b"wav-timbre-huohuo"
+    monkeypatch.setattr(rvc_adapter, "simpan_wav", simpan_palsu)
+    hasil = RVCAdapter(Cfg()).convert_with_emotion(MASUKAN, "gugup")
+    assert hasil == WAV_HUOHUO
     assert hasil != MASUKAN
+    assert diarsipkan["tahap"] == "rvc"
+    assert diarsipkan["label"] == "gugup"
+    assert diarsipkan["data"] == WAV_HUOHUO
 
 
-def test_gagal_post_dikembalikan_audio_asli(monkeypatch):
+def test_gagal_post_menahan_balasan(monkeypatch):
+    """RVC aktif tapi POST gagal -> None (balasan ditahan, bukan audio asli)."""
     class Klien:
         def __init__(self, *a, **k):
             pass
@@ -131,4 +150,4 @@ def test_gagal_post_dikembalikan_audio_asli(monkeypatch):
     monkeypatch.setattr(rvc_adapter.subprocess, "Popen",
                         lambda *a, **k: pytest.fail("tidak boleh spawn di test ini"))
     ad = RVCAdapter(Cfg(rvc_auto_mulai=False))
-    assert ad.convert(MASUKAN) == MASUKAN
+    assert ad.convert(MASUKAN) is None
