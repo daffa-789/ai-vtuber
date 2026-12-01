@@ -23,6 +23,9 @@ class EnergyVADAdapter(VoiceActivityDetectionPort):
 
     def __init__(self, rms_threshold: float = SILENCE_RMS):
         self.rms_threshold = float(rms_threshold)
+        # Level frame terakhir, dipakai UI untuk menjelaskan kenapa mikrofon
+        # tidak pernah memicu ujaran (mis. perangkat sedang mute).
+        self.level_terakhir = 0.0
 
     @staticmethod
     def rms(frame: bytes) -> float:
@@ -39,4 +42,5 @@ class EnergyVADAdapter(VoiceActivityDetectionPort):
         return math.sqrt(total / len(samples))
 
     def is_speech(self, frame: bytes, sample_rate: int = 16000) -> bool:
-        return self.rms(frame) >= self.rms_threshold
+        self.level_terakhir = self.rms(frame)
+        return self.level_terakhir >= self.rms_threshold

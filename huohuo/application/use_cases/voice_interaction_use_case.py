@@ -37,6 +37,9 @@ class VoiceInteractionUseCase:
         self.audio = audio_input_port
         self.responder = responder
         self._stop_event = threading.Event()
+        # Level RMS tertinggi pada putaran terakhir. UI memakainya untuk
+        # membedakan "belum bicara" dari "mikrofon senyap / mute".
+        self.level_terakhir = 0.0
 
     def transcribe_utterance(self, timeout_seconds: float = 8.0) -> str:
         """Merekam satu ujaran (VAD), mentranskripsinya (STT), mengembalikan teks.
@@ -47,6 +50,8 @@ class VoiceInteractionUseCase:
         frames: list[bytes] = []
         started = False
         silence_run = 0
+        level_maks = 0.0
+        pengukur = getattr(self.vad, "rms", None)
         max_frames = int(timeout_seconds * (1000.0 / frame_ms)) + 50
 
         self.audio.open()
@@ -57,6 +62,11 @@ class VoiceInteractionUseCase:
                 frame = self.audio.read_frame(timeout=frame_ms / 1000.0 + 0.05)
                 if frame is None:
                     break
+                if callable(pengukur):
+                    try:
+                        level_maks = max(level_maks, float(pengukur(frame)))
+                    except Exception:
+                        pass
                 speech = self.vad.is_speech(frame, self.audio.sample_rate)
                 if speech:
                     started = True
@@ -71,6 +81,7 @@ class VoiceInteractionUseCase:
                     break
         finally:
             self.audio.close()
+            self.level_terakhir = level_maks
 
         if not started or not frames:
             return ""

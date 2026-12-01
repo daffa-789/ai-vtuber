@@ -170,6 +170,26 @@ class CompanionApi:
         """Loop: dengar satu ujaran -> transkripsi -> siarkan ke UI -> respons streaming."""
         voice = self.container.voice_interaction_use_case
         voice.reset()
+
+        # Model STT dimuat malas; kalau gagal, sebelumnya loop hanya diam
+        # selamanya. Sekarang kegagalan itu terlihat di UI.
+        stt = getattr(voice, "stt", None)
+        cek_siap = getattr(stt, "is_available", None)
+        if callable(cek_siap):
+            try:
+                siap = bool(cek_siap())
+            except Exception:
+                siap = False
+            if not siap:
+                self._eval_js(
+                    "window.setVoiceStatus('❌ Model pengenal suara tidak bisa dimuat; "
+                    "mic dinonaktifkan.');"
+                )
+                with self._voice_lock:
+                    self._voice_active = False
+                self._set_voice_listening(False)
+                return
+
         while not self._voice_stop.is_set():
             try:
                 text = voice.transcribe_utterance(timeout_seconds=8.0)
@@ -183,6 +203,19 @@ class CompanionApi:
             if text:
                 self._eval_js(f"window.onSpeechRecognized('{self._js_str(text)}');")
                 voice.process_utterance(text, play_audio=True)
+            else:
+                # Tidak ada ujaran: beri tahu Master apakah sekadar belum bicara
+                # atau mikrofonnya benar-benar senyap (mute / gain 0).
+                level = int(getattr(voice, "level_terakhir", 0) or 0)
+                if level < 60:
+                    self._eval_js(
+                        f"window.setVoiceStatus('🔇 Mikrofon senyap (level {level}). "
+                        "Cek mute/izin mikrofon Windows.');"
+                    )
+                else:
+                    self._eval_js(
+                        f"window.setVoiceStatus('🎙️ Mendengarkan... (level {level})');"
+                    )
 
     # ── Proactive Companion (F3) ─────────────────────────────────────────────
 

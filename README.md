@@ -14,7 +14,17 @@ hidup lebih dulu, jadi urutannya penting:
 |---|---|---|---|
 | 1 | `.\start_llm.bat` | otak LLM (`llama-server`) | `127.0.0.1:8080` |
 | 2 | *(opsional)* `.\start_rvc.bat` | timbre suara HuoHuo (RVC) | `127.0.0.1:8081` |
-| 3 | `.\.venv\Scripts\python.exe main.py` | jendela avatar | `127.0.0.1:8990` |
+| 3 | `python main.py` | jendela avatar | `127.0.0.1:8990` |
+
+Dependensi aplikasi sekarang terpasang di **Python global** (3.12 di PATH), jadi
+`python main.py` langsung jalan tanpa mengaktifkan venv. `.venv` masih ada dan tetap
+dipakai CI; kalau ingin terisolasi, ganti langkah 3 dengan
+`.\.venv\Scripts\python.exe main.py`.
+
+**Penting:** langkah 2 memakai `rvc-env` (Python 3.10 + fairseq), bukan Python global.
+Kalau `rvc-env\Scripts\python.exe` error "uv trampoline failed to spawn", artinya
+Python 3.10 dasar hilang — pulihkan dengan `uv python install 3.10`, tanpa perlu
+memasang ulang torch.
 
 Tanpa langkah 1 balasan jatuh ke mode fallback. Langkah 2 tidak wajib: aplikasi
 menyalakan layanan RVC sendiri saat pertama kali butuh (`VTUBER_RVC_AUTO_MULAI`),

@@ -108,6 +108,17 @@ def test_voice_use_case_returns_empty_on_silence():
     audio = MockAudioInputAdapter([_pcm(0), _pcm(0), _pcm(0)])
     uc = VoiceInteractionUseCase(stt, vad, audio)
     assert uc.transcribe_utterance(timeout_seconds=1.0) == ""
+    # Level harus tercatat supaya UI bisa menjelaskan mikrofon yang senyap.
+    assert uc.level_terakhir == 0.0
+
+
+def test_voice_use_case_reports_peak_level():
+    stt = MockSTTAdapter(transcripts=["halo"])
+    vad = EnergyVADAdapter(rms_threshold=500)
+    audio = MockAudioInputAdapter([_pcm(30), _pcm(2400), _pcm(30)])
+    uc = VoiceInteractionUseCase(stt, vad, audio)
+    uc.transcribe_utterance(timeout_seconds=1.0)
+    assert 2300 < uc.level_terakhir < 2500
 
 
 # ── Adapter nyata: degradasi anggun saat backend tidak terpasang ───────────────
