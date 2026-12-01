@@ -36,11 +36,13 @@ class MockLLM(LLMInferencePort):
     def __init__(self, token_chunks: list[str], delay_per_token: float = 0.02):
         self.token_chunks = token_chunks
         self.delay = delay_per_token
+        self.messages: list[dict[str, str]] = []
 
     def generate(self, messages: list[dict[str, str]]) -> tuple[Optional[str], str]:
         return "senyum", "".join(self.token_chunks)
 
     def stream(self, messages: list[dict[str, str]]) -> Generator[str, None, None]:
+        self.messages = messages
         for chunk in self.token_chunks:
             if self.delay > 0:
                 time.sleep(self.delay)
@@ -309,3 +311,40 @@ def test_container_wiring():
     assert hasattr(container, "stream_user_interaction_use_case")
     assert hasattr(container, "sentence_splitter_service")
     assert container.stream_user_interaction_use_case.splitter is container.sentence_splitter_service
+
+
+# ── Paritas mode & keadaan hidup di jalur suara ──────────────────────────────
+
+
+def test_mode_directive_reaches_system_prompt():
+    """Mode yang tersimpan harus ikut ke system prompt jalur suara."""
+    llm = MockLLM(["[senyum] Halo Master."], delay_per_token=0)
+    repo = MockKizunaRepo()
+    repo.kizuna.mode = "cerita"
+    use_case = StreamUserInteractionUseCase(
+        llm_port=llm,
+        kizuna_repo=repo,
+        memory_vault=MockVault(),
+    )
+    use_case.execute_stream(UserInteractionRequest("lanjut ceritanya", play_audio=False))
+
+    system_prompt = llm.messages[0]["content"]
+    assert llm.messages[0]["role"] == "system"
+    assert "MODE CERITA" in system_prompt
+    # Keadaan hidup juga harus ikut, seperti di jalur chat ketik.
+    assert "energi" in system_prompt.lower()
+
+
+def test_mode_command_from_voice_path_is_saved():
+    """Ucapkan 'mode imersif' -> mode tersimpan dan dipakai balasan berikutnya."""
+    llm = MockLLM(["[senyum] Baik, Master."], delay_per_token=0)
+    repo = MockKizunaRepo()
+    use_case = StreamUserInteractionUseCase(
+        llm_port=llm,
+        kizuna_repo=repo,
+        memory_vault=MockVault(),
+    )
+    use_case.execute_stream(UserInteractionRequest("mode imersif", play_audio=False))
+
+    assert repo.kizuna.mode == "imersif"
+    assert "MODE IMERSIF" in llm.messages[0]["content"]

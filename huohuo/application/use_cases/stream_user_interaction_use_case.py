@@ -28,9 +28,11 @@ from huohuo.domain.ports.llm_port import LLMInferencePort, LLMPort
 from huohuo.domain.ports.memory_vault_port import MemoryVaultPort
 from huohuo.domain.ports.tts_port import TTSPort
 from huohuo.domain.ports.voice_conversion_port import VoiceConversionPort
+from huohuo.domain.services.mode_service import ModeService
 from huohuo.domain.services.prompt_builder_service import PromptBuilderService
 from huohuo.domain.services.gaya_suara import PetaGayaSuara
 from huohuo.domain.services.sentence_splitter_service import SentenceSplitterService
+from huohuo.domain.services.state_service import StateParserService
 from huohuo.domain.services.text_speech_service import TextSpeechService
 
 
@@ -82,12 +84,26 @@ class StreamUserInteractionUseCase:
         fakta = self.vault.load_facts()
         mood = self.vault.load_mood() or MoodState.awal()
 
-        # 2. Build system prompt & messages
+        # 2a. Kenali perintah mode dari chat user ("mode cerita", "ganti mode imersif").
+        # Jalur suara harus punya perilaku yang sama dengan jalur chat ketik.
+        mode_diminta = ModeService.detect_from_text(user_text)
+        if mode_diminta and mode_diminta != kizuna.mode:
+            kizuna.mode = mode_diminta
+            self.kizuna_repo.save(kizuna)
+
+        # 2b. Build system prompt & messages (keadaan hidup + direktif mode)
+        ctx_ikatan = (
+            kizuna.get_prompt_context()
+            + "\n"
+            + StateParserService.format_for_prompt(kizuna.energi, kizuna.aktivitas, kizuna.quest)
+            + "\n"
+            + ModeService.directive(kizuna.mode)
+        )
         sys_prompt = PromptBuilderService.build(
             persona=persona,
             fakta=fakta,
             mood=mood,
-            kizuna_context=kizuna.get_prompt_context(),
+            kizuna_context=ctx_ikatan,
             lokal=True,
         )
 
