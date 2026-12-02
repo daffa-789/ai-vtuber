@@ -63,10 +63,12 @@ class KizunaState:
             self.mode = ModeService.normalize(state["mode"])
 
     def hud_text(self, mood_label: str = "") -> str:
-        """Baris status kecil untuk HUD UI (energi + aktivitas + quest)."""
+        """Baris status kecil untuk HUD UI (energi + aktivitas + quest).
+
+        `mood_label` sengaja diabaikan: status HUD tidak menampilkan mood
+        sesuai permintaan Master.
+        """
         bits = [f"⚡ Kizuna: Level {self.level}"]
-        if mood_label:
-            bits.append(mood_label)
         bits.append(f"🎭 {self.mode}")
         bits.append(f"🔋 {self.energi}%")
         if self.aktivitas:

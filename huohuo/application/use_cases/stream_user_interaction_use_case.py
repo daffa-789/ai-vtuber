@@ -328,7 +328,7 @@ class StreamUserInteractionUseCase:
 
         if self.ui:
             try:
-                self.ui.set_kizuna_status(f"⚡ Kizuna: Level {kizuna_snap.level} • {mood_baru.label}")
+                self.ui.set_kizuna_status(f"⚡ Kizuna: Level {kizuna_snap.level}")
             except Exception:
                 pass
 
