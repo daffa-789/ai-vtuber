@@ -79,3 +79,9 @@ data/
 .workbuddy-ai/
 .agents/
 *.log
+
+# Spike venv sementara (uji library alternatif)
+.spike-urvc/
+
+# Konfigurasi editor lokal
+.zed/

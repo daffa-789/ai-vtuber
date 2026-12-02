@@ -168,3 +168,15 @@ teks balasan -> Supertonic 3 offline -> outputs/audio/raw/*.wav -> RVC HuoHuo
   responsif; atur `VTUBER_RVC_CPU_THREADS` bila perangkat berbeda. Pengukuran
   proyek menunjukkan offload ke GPU terintegrasi lebih lambat, jadi jalur CPU
   tetap dipakai.
+
+### Catatan migrasi RVC tanpa fairseq (untuk mesin berikutnya)
+
+`HuoHuo.pth` (checkpoint RVC v2) dan `*.index` (FAISS IVF-Flat) adalah format
+publik dan bisa dibaca library modern. Satu-satunya fosil adalah `hubert_base.pt`
+yang butuh fairseq, sehingga `rvc-env` Python 3.10 tetap dipertahankan sekarang.
+Jalur pengganti yang sudah diteliti: `ultimate-rvc` 0.6 (Python 3.12–3.13,
+`transformers` + `faiss-cpu`, tanpa fairseq). Spike A/B dihentikan karena mesin
+saat ini kehabisan RAM saat mengunduh ContentVec; belum ada kesimpulan soal
+kesamaan timbre. Skripnya disimpan di `scripts/spike_urvc/` — jalankan di mesin
+yang lebih besar sebelum memutuskan pindah. Jangan hapus `rvc-env` sebelum uji
+A/B selesai.
