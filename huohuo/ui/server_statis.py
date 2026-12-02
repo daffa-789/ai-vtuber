@@ -11,6 +11,7 @@ import mimetypes
 import sys
 from http.server import SimpleHTTPRequestHandler
 from pathlib import Path
+from urllib.parse import unquote
 
 from huohuo.config import config
 
@@ -36,7 +37,10 @@ class StaticAndAssetHandler(SimpleHTTPRequestHandler):
             or self.path.startswith("/models/")
             or "huohuo" in self.path
         ):
-            clean_name = (
+            # Nama berkas Live2D bisa memakai aksara non-ASCII (mis. 简.moc3),
+            # sehingga browser mengirimnya dalam bentuk URL-encoded. Tanpa
+            # unquote, lookup file selalu 404 walaupun berkasnya ada.
+            clean_name = unquote(
                 self.path.split("?")[0]
                 .replace("/api/", "")
                 .replace("/models/", "")

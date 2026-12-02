@@ -205,8 +205,10 @@ terunggah. Jangan dihapus sampai A/B suara selesai.
    Setelah ubah `.env`, **restart `start_rvc.bat`**.
 2. **Avatar** — ekstrak RAR BOOTH ke `assets/live2d/huohuo/`. `huohuo/config.py`
    sekarang menunjuk ke `简.model3.json`; server statis menyajikan berkas dari
-   folder yang sama, jadi named file lain tidak perlu mengubah `server_statis.py`.
-   Kalau folder diganti nama, ubah `live2d_model_path` di `config.py`.
+   folder yang sama. `server_statis.py` sudah melakukan `unquote()` pada URL,
+   karena browser mengirim `简.moc3` sebagai `%E7%AE%80.moc3` — tanpa itu semua
+   aset beraksara Mandarin 404. Kalau folder diganti nama, ubah
+   `live2d_model_path` di `config.py`.
 3. **Wajib: sesuaikan Live2D setelah ganti suara/karakter.** Berkas `*.model3.json`
    harus mendaftarkan `FileReferences.Expressions` dan `Motions`; berkas `.exp3.json`
    yang hanya ada di folder tanpa didaftarkan tidak akan tampil. Di `app.js`,
