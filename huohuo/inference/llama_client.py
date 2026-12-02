@@ -1,4 +1,4 @@
-"""Klien inferensi LLM untuk HuoHuo (llama-server / OpenAI-compatible API).
+"""Klien inferensi LLM untuk Jane Doe (llama-server / OpenAI-compatible API).
 
 Mendukung:
 - Pemantauan kesehatan (health check) dengan deteksi status 503 ("Loading model").
@@ -95,7 +95,7 @@ class LlamaClient:
         return hasil.emotion, hasil.clean_text
 
     def _fallback_response(self, messages: List[dict]) -> Generator[str, None, None]:
-        """Balasan fallback in-character HuoHuo saat server lokal offline."""
+        """Balasan fallback in-character Jane Doe saat server lokal offline."""
         last_msg = ""
         for m in reversed(messages):
             if m.get("role") == "user":
@@ -104,7 +104,7 @@ class LlamaClient:
 
         if any(w in last_msg for w in ("halo", "hai", "pagi", "siang", "malam")):
             balasan = (
-                "[senyum] H-halo Master tersayang... aku HuoHuo. "
+                "[senyum] Halo, Master. Jane Doe di sini. "
                 "Kangen ya sama aku? Mau ngobrol apa hari ini?"
             )
         elif any(w in last_msg for w in ("sayang", "cinta", "waifu")):
@@ -119,8 +119,8 @@ class LlamaClient:
             )
         else:
             balasan = (
-                "[senyum] H-halo Master... A-aku HuoHuo. Ada yang bisa aku bantu, atau... "
-                "kita ngobrol santai aja ya? D-dingin kalau sendirian..."
+                "[senyum] Halo, Master. Aku Jane Doe. Ada yang bisa aku bantu, atau... "
+                "kita ngobrol santai aja ya? Jangan bikin aku bosan sendirian."
             )
 
         # Simulasikan streaming pendek

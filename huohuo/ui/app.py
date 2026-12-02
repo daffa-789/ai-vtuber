@@ -1,4 +1,4 @@
-"""Desktop Companion UI untuk HuoHuo memakai pywebview.
+"""Desktop Companion UI untuk Jane Doe memakai pywebview.
 
 Menjalankan jendela transparan, frameless, dan always-on-top yang merender
 avatar Live2D Cubism Web dengan pelacakan kursor, sinkronisasi bibir (lip-sync),
@@ -101,7 +101,7 @@ class CompanionApi:
 
         def _worker():
             with self._chat_lock:
-                self._eval_js("window.setVoiceStatus('Menyiapkan suara HuoHuo…');")
+                self._eval_js("window.setVoiceStatus('Menyiapkan suara Jane Doe…');")
                 req = UserInteractionRequest(
                     text=text, play_audio=True, blocking_audio=False
                 )
@@ -272,7 +272,7 @@ class CompanionApi:
 
 
 def start_companion(port: int = 8990, container: Optional[Container] = None):
-    """Menjalankan aplikasi companion desktop HuoHuo."""
+    """Menjalankan aplikasi companion desktop Jane Doe."""
     server = ThreadingHTTPServer(("127.0.0.1", port), StaticAndAssetHandler)
     server_thread = threading.Thread(target=server.serve_forever, daemon=True)
     server_thread.start()
@@ -286,7 +286,7 @@ def start_companion(port: int = 8990, container: Optional[Container] = None):
 
     # Buat jendela pywebview transparan & frameless
     window = webview.create_window(
-        title="HuoHuo // Desktop Companion",
+        title="Jane Doe // Desktop Companion",
         url=f"http://127.0.0.1:{port}/index.html",
         width=config.ui_width,
         height=config.ui_height,
@@ -313,7 +313,7 @@ def start_companion(port: int = 8990, container: Optional[Container] = None):
     except Exception:
         pass
 
-    print("[Companion] Membuka jendela desktop HuoHuo...")
+    print("[Companion] Membuka jendela desktop Jane Doe...")
     # pywebview menyetel ikon native saat start(), jadi jalurnya harus siap di sini.
     ikon = str(config.window_icon_path) if config.window_icon_path.is_file() else None
     webview.start(debug=False, icon=ikon)

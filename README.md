@@ -1,7 +1,9 @@
-# HuoHuo // AI Vtuber Desktop Companion (Pure Python)
+# Jane Doe // AI Vtuber Desktop Companion (Pure Python)
 
-Teman desktop berbasis avatar Live2D HuoHuo (Honkai: Star Rail) yang bicara
+Teman desktop berbasis avatar Live2D **Jane Doe (Zenless Zone Zero)** yang bicara
 Bahasa Indonesia, mengingat Master, dan bereaksi terhadap sentuhan serta suara.
+Nama package/folder `huohuo` dan `HuoHuo` pada berkas RVC sengaja dipertahankan
+supaya jalur internal tidak berubah — itu bukan lagi nama karakter.
 
 ---
 

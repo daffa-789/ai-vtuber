@@ -290,5 +290,5 @@ def test_t4_full_cli_conversation_session():
     stdout, stderr = proc.communicate(input=session_input, timeout=30)
 
     assert proc.returncode == 0, f"CLI session failed with exit code {proc.returncode}. Stderr: {stderr}"
-    assert "HuoHuo // Terminal Companion" in stdout or "Status Ikatan" in stdout
+    assert "Jane Doe // Terminal Companion" in stdout or "Status Ikatan" in stdout
     assert "Sampai jumpa" in stdout

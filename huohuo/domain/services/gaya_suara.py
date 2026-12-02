@@ -35,9 +35,9 @@ _GAYA = {
     EmotionTag.NETRAL: "calm and natural",
 }
 
-# Sifat dasar HuoHuo: gampang gugup dan agak malu. Ditambahkan ke semua gaya
+# Sifat dasar Jane Doe: tenang dan percaya diri. Ditambahkan ke semua gaya
 # supaya karakternya konsisten, bukan cuma berubah-ubah ikut emosi.
-_WARNA_DASAR = "shy"
+_WARNA_DASAR = "calm and confident"
 
 
 class PetaGayaSuara:
@@ -47,7 +47,7 @@ class PetaGayaSuara:
     def gaya_dari_emosi(emosi: Optional[str], dasar: bool = True) -> str:
         """Kembalikan deskripsi gaya untuk satu tag emosi.
 
-        `dasar=False` membuang sifat pemalu khas HuoHuo, untuk kasus gaya polos
+        `dasar=False` membuang warna dasar khas Jane Doe, untuk kasus gaya polos
         sudah cukup atau saat warna dasar justru menutupi emosinya.
         """
         tag = EmotionTag.from_str(emosi)

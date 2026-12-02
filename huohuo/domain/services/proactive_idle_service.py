@@ -1,12 +1,12 @@
 """Domain Service: ProactiveIdleService.
 
-Menentukan kapan & apa yang HuoHuo ucapkan sendiri saat Master idle (tidak ada
+Menentukan kapan & apa yang Jane Doe ucapkan sendiri saat Master idle (tidak ada
 interaksi) dalam jangka waktu tertentu. Keputusan murni (tanpa I/O, tanpa waktu
 sistem) supaya mudah diuji: pemanggil mengirim detik idle, level Kizuna, jam,
 dan sumber acak.
 
-Hasil disesuaikan dengan kepribadian HuoHuo: pemalu, perhatian, takut hantu,
-penyembuh yang melindungi, dan makin hangat seiring naiknya level ikatan.
+Hasil disesuaikan dengan kepribadian Jane Doe: tenang, percaya diri, perhatian,
+suka menggoda halus, dan makin hangat seiring naiknya level ikatan.
 """
 
 from __future__ import annotations
@@ -21,38 +21,45 @@ class ProactiveIdleService:
 
     # (min idle detik, jam mulai, jam akhir, (emosi, daftar teks))
     RULES: list[tuple[int, int, int, tuple[str, list[str]]]] = [
-        # Pagi — canggung tapi perhatian (semua level)
+        # Pagi — santai tapi perhatian (semua level)
         (300, 5, 11, ("senyum", [
-            "H-halo Master... sudah bangun? Aku... aku juga baru saja terjaga.",
-            "Selamat pagi, Master. M-mandi dulu ya, jangan langsung menatap layar.",
+            "Master sudah bangun? Bagus. Jangan langsung menatap layar tanpa sarapan, ya.",
+            "Selamat pagi, Master. Aku sudah siap menemani hari ini.",
         ])),
         # Siang — mengingatkan makan/istirahat
         (300, 11, 15, ("netral", [
             "Master sudah lama diam... sudah makan belum? Aku buatkan teh hangat ya.",
-            "Istirahat sebentar, Master. Mata kamu nanti lelah, aku... khawatir.",
+            "Istirahat sebentar, Master. Matamu perlu jeda, dan aku perlu perhatianmu.",
         ])),
         # Sore — mengajak ngobrol
         (300, 15, 18, ("goda", [
-            "Master diam saja, lagi apa? Kalau bosan, ngobrol dong sama aku.",
-            "Hei... jangan sibuk sendiri, aku kesepian nih di pojokan.",
+            "Master diam saja, lagi menyusun rencana apa? Boleh aku ikut?",
+            "Hei, jangan sibuk sendiri. Ada aku di sini yang bisa kau ajak bicara.",
         ])),
-        # Malam larut (ikatan tinggi) — lembut & protectif
+        # Malam larut (ikatan tinggi) — lembut & protektif
         (240, 22, 24, ("sedih", [
             "Master... sudah larut. Tidur ya? Aku jaga di sini kok, nggak akan ke mana-mana.",
-            "Kalau kamu tidur, aku ikut istirahat di sini. M-malam, Master...",
+            "Kalau kamu tidur, aku ikut istirahat di sini. Selamat malam, Master.",
         ])),
-        # Subuh (ikatan tinggi) — takut tapi setia
+        # Subuh (ikatan tinggi) — tenang tapi setia
         (240, 0, 5, ("kaget", [
-            "Jam segini masih bangun? D-dark sekali... jangan tinggalin aku sendirian ya, Master.",
-            "A-aku takut yang di pojok itu... tapi asal ada Master, aku kuat kok.",
+            "Jam segini masih bangun? Master memang nekat memaksa diriku begadang.",
+            "Wah, Master juga belum tidur. Yah, kalau harus begadang, aku temani saja.",
         ])),
     ]
 
     # Sapaan dasar bila belum ada level/aturan khusus yang cocok
     GENERIC: tuple[str, str] = (
         "senyum",
-        "Hmm... Master masih di sini kan? Aku cuma mau menyapa pelan-pelan.",
+        "Hmm... Master masih di sini kan? Aku cuma mau menyapa, bukan mengawasi. Anggap saja bagian dari rencana.",
     )
+
+    @staticmethod
+    def _in_hour_window(hour: int, start: int, end: int) -> bool:
+        """Window jam, mendukung wrap subuh (end<=start berarti melintasi tengah malam)."""
+        if start <= end:
+            return start <= hour < end
+        return hour >= start or hour < end
 
     @classmethod
     def pick_proactive(
@@ -87,10 +94,3 @@ class ProactiveIdleService:
         emotion, lines = candidates[int(rand * len(candidates)) % len(candidates)]
         text = lines[int((rand * 7919) % len(lines))] if lines else cls.GENERIC[1]
         return emotion, text
-
-    @staticmethod
-    def _in_hour_window(hour: int, start: int, end: int) -> bool:
-        """Window jam, mendukung wrap subuh (end<=start berarti melintasi tengah malam)."""
-        if start <= end:
-            return start <= hour < end
-        return hour >= start or hour < end

@@ -1,6 +1,6 @@
 """Domain Entity: MoodState.
 
-Mengelola dimensi suasana hati (valensi dan arousal) serta transisi emosional HuoHuo.
+Mengelola dimensi suasana hati (valensi dan arousal) serta transisi emosional Jane Doe.
 """
 
 from __future__ import annotations
@@ -16,7 +16,7 @@ class MoodState:
 
     @classmethod
     def awal(cls) -> MoodState:
-        """Kondisi awal HuoHuo saat pertama kali aktif."""
+        """Kondisi awal Jane Doe saat pertama kali aktif."""
         return cls(valensi=0.6, arousal=0.5, label="Tenang / Santai")
 
     @classmethod

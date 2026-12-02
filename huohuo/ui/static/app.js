@@ -1,4 +1,4 @@
-// HuoHuo Live2D & Companion Controller
+// Jane Doe Live2D & Companion Controller
 let app = null;
 let currentModel = null;
 let bubbleTimeout = null;
@@ -30,7 +30,7 @@ async function initLive2D() {
   });
 
   try {
-    // Model Live2D HuoHuo dimuat dari API local static server
+    // Model Live2D Jane Doe dimuat dari API local static server
     const modelUrl = "/api/model3.json";
     currentModel = await Live2DModel.from(modelUrl, { autoInteract: false });
     app.stage.addChild(currentModel);
@@ -39,7 +39,7 @@ async function initLive2D() {
     window.addEventListener("resize", fitModel);
     setupPointerTracking();
 
-    console.log("[Live2D] Model HuoHuo berhasil dimuat!");
+    console.log("[Live2D] Model Jane Doe berhasil dimuat!");
   } catch (err) {
     console.warn("[Live2D] Menjalankan dalam mode avatar visual fallback:", err);
     // Jika model file belum dimuat WebGL, tampilkan indikator interaksi
@@ -204,27 +204,27 @@ function setupHeadPat() {
 // Pemetaan tag emosi -> ekspresi model Jane Doe (简). Nama asli dipakai supaya
 // cocok dengan FileReferences.Expressions di 简.model3.json. Emosi tanpa wajah
 // khusus memakai wajah dasar (string kosong -> resetExpression).
-const HUOHUO_EXPR = {
+const JANE_EXPR = {
   sebal: "生气", sedih: "泪", kaget: "星星眼", bingung: "白眼",
   semangat: "星星眼", senyum: "脸红", goda: "爱心眼",
   malu: "脸红", gugup: "白眼", takut: "白眼",
   lelah: "", netral: "",
 };
-const HUOHUO_MOTION = {
+const JANE_MOTION = {
   senyum: "Scene1", semangat: "Scene1", kaget: "Scene1",
 };
 
 window.setExpression = function(name) {
   if (!currentModel) return;
   try {
-    const expr = (name in HUOHUO_EXPR) ? HUOHUO_EXPR[name] : name;
+    const expr = (name in JANE_EXPR) ? JANE_EXPR[name] : name;
     if (expr) {
       currentModel.expression(expr);
     } else {
       const em = currentModel.internalModel?.motionManager?.expressionManager;
       if (em && typeof em.resetExpression === "function") em.resetExpression(0);
     }
-    const motion = HUOHUO_MOTION[name];
+    const motion = JANE_MOTION[name];
     if (motion && currentModel.motion) currentModel.motion(motion);
   } catch (e) {
     console.log("[Live2D] Expression:", name);

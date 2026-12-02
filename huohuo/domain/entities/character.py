@@ -31,7 +31,7 @@ class MemoryEntry:
 
 @dataclass
 class Character:
-    name: str = "HuoHuo"
+    name: str = "Jane Doe"
     persona: str = "Gamer girl & hacker jenius"
     title: str = "Stellaron Hunter"
     lore: str = "Ahli komputasi realitas dan game retro"

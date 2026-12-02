@@ -48,7 +48,7 @@ class MarkdownVaultRepository(MemoryVaultPort):
         if content:
             return content
         fallback = self._read_file("huohuo-persona.md")
-        return fallback or "HuoHuo: gamer girl & hacker jenius."
+        return fallback or "Jane Doe: agen independen & strategi siluman."
 
     def load_facts(self) -> str:
         """Load bulleted facts remembered about Master."""
@@ -105,7 +105,7 @@ class MarkdownVaultRepository(MemoryVaultPort):
             "kind: karakter\n"
             "wilayah: waifu\n"
             'name: "mood-huohuo"\n'
-            'description: "Suasana hati HuoHuo saat ini"\n'
+            'description: "Suasana hati Jane Doe saat ini"\n'
             'project: "Desktop AI VTUBER"\n'
             f'updated: "{today}"\n'
             "tags:\n"
@@ -117,7 +117,7 @@ class MarkdownVaultRepository(MemoryVaultPort):
             '  - "[[Fakta]]"\n'
             '  - "[[Riwayat]]"\n'
             "---\n\n"
-            "# Suasana hati HuoHuo saat ini\n\n"
+            "# Suasana hati Jane Doe saat ini\n\n"
             + "\n".join(lines)
             + "\n"
         )
@@ -132,7 +132,7 @@ class MarkdownVaultRepository(MemoryVaultPort):
         old_content = self._read_file(rel_path) or ""
         old_lines = [b for b in old_content.splitlines() if b.startswith("- ")]
         old_lines.append(f"- [{now_time}] Master: {user_text}")
-        old_lines.append(f"- [{now_time}] HuoHuo: {reply_text}")
+        old_lines.append(f"- [{now_time}] Jane Doe: {reply_text}")
 
         content = (
             "---\n"

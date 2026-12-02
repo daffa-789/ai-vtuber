@@ -52,6 +52,7 @@ html, body {
 }
 
 .status-badge {
+  display: none; /* badge Kizuna sengaja disembunyikan sesuai permintaan Master */
   background: rgba(18, 24, 38, 0.85);
   backdrop-filter: blur(8px);
   border: 1px solid rgba(139, 92, 246, 0.3);

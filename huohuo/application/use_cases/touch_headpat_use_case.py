@@ -3,7 +3,7 @@
 Mengorkestrasi interaksi sentuhan kepala / headpat:
 1. Mencatat sentuhan di KizunaState.
 2. Memperbarui ekspresi avatar menjadi 'kaget'.
-3. Menghasilkan respons ucapan tulus HuoHuo.
+3. Menghasilkan respons ucapan tulus Jane Doe.
 4. Mensintesis dan memutar suara dengan lip-sync.
 """
 
@@ -45,7 +45,7 @@ class TouchHeadpatUseCase:
     def execute(self, play_audio: bool = True, blocking_audio: bool = False) -> HeadpatResponse:
         kizuna = self.kizuna_repo.load()
         snap = kizuna.record_touch()
-        # Elus kepala bikin HuoHuo senang -> energi naik, lagi "dielus".
+        # Elus kepala bikin Jane Doe senang -> energi naik, lagi "dielus".
         kizuna.energi = min(100, kizuna.energi + 6)
         kizuna.aktivitas = "dielus kepalanya"
         self.kizuna_repo.save(kizuna)

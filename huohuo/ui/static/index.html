@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>HuoHuo Desktop Companion</title>
+  <title>Jane Doe Desktop Companion</title>
   <link rel="stylesheet" href="style.css">
   <script src="libs/live2dcubismcore.min.js"></script>
   <script src="libs/pixi.min.js"></script>
@@ -13,7 +13,7 @@
   <div id="app">
     <!-- Header Bar -->
     <div class="header-bar pywebview-drag-region">
-      <div id="status-badge" class="status-badge">⚡ Kizuna: Siap</div>
+      <div id="status-badge" class="status-badge"></div>
     </div>
 
     <!-- Kontrol jendela: di luar .pywebview-drag-region supaya klik tidak
@@ -40,7 +40,7 @@
     <div class="chat-panel">
       <div class="input-container">
         <button id="mic-btn" class="mic-btn" onclick="toggleMicrophone()" title="Aktifkan input suara (Voice-to-Voice)" aria-label="Toggle mikrofon" aria-pressed="false">🎙️</button>
-        <input type="text" id="chat-input" class="input-box" placeholder="Ketik pesan untuk HuoHuo..." autocomplete="off">
+        <input type="text" id="chat-input" class="input-box" placeholder="Ketik pesan untuk Jane Doe..." autocomplete="off">
         <button id="send-btn" class="send-btn" onclick="handleSend()">➔</button>
       </div>
     </div>

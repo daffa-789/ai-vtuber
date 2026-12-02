@@ -1,6 +1,6 @@
 """Domain Entity: KizunaState.
 
-Menghitung tingkat keintiman/ikatan (Kizuna), streak harian, level, dan tahapan hubungan HuoHuo dengan Master.
+Menghitung tingkat keintiman/ikatan (Kizuna), streak harian, level, dan tahapan hubungan Jane Doe dengan Master.
 """
 
 from __future__ import annotations
@@ -80,11 +80,11 @@ class KizunaState:
     @classmethod
     def create_default(cls) -> KizunaState:
         default_milestones = [
-            KizunaMilestone(1, "Asing", "Pertemuan pertama, HuoHuo masih menjaga jarak dan bersikap tsundere.", True, datetime.now().isoformat()),
+            KizunaMilestone(1, "Asing", "Pertemuan pertama, Jane Doe masih menjaga jarak dan bersikap tsundere.", True, datetime.now().isoformat()),
             KizunaMilestone(5, "Teman Main", "Mulai menganggap Master sebagai rekan game yang cukup asyik."),
             KizunaMilestone(10, "Partner Terpercaya", "Sering mengajak mabar, curhat santai, dan mulai perhatian."),
             KizunaMilestone(20, "Gamer Romantis", "Menunjukkan sisi manja, sedikit cemburu jika Master membahas orang lain."),
-            KizunaMilestone(30, "Ikatan Abadi", "HuoHuo sepenuhnya mempercayai dan menyayangi Master sebagai pasangan gamer sejatinya."),
+            KizunaMilestone(30, "Ikatan Abadi", "Jane Doe sepenuhnya mempercayai dan menyayangi Master sebagai pasangan gamer sejatinya."),
         ]
         return cls(milestones=default_milestones)
 

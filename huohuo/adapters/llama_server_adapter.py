@@ -51,7 +51,7 @@ class LlamaServerAdapter(LLMInferencePort):
             "temperature": temperature,
             "max_tokens": max_tokens,
             "stream": True,
-            # Pertahankan cache KV (prompt system HuoHuo) antar-permintaan supaya
+            # Pertahankan cache KV (prompt system Jane Doe) antar-permintaan supaya
             # pesan berikutnya tidak perlu prefill ulang -> latensi jauh lebih rendah.
             "keep_alive": -1,
         }
@@ -105,7 +105,7 @@ class LlamaServerAdapter(LLMInferencePort):
 
         if any(w in last_msg for w in ("halo", "hai", "pagi", "siang", "malam")):
             balasan = (
-                "[senyum] H-halo Master tersayang... aku HuoHuo. "
+                "[senyum] Halo, Master. Jane Doe di sini. "
                 "Kangen ya sama aku? Mau ngobrol apa hari ini?"
             )
         elif any(w in last_msg for w in ("sayang", "cinta", "waifu")):
@@ -125,8 +125,8 @@ class LlamaServerAdapter(LLMInferencePort):
             )
         else:
             balasan = (
-                "[senyum] H-halo Master... A-aku HuoHuo. Ada yang bisa aku bantu, atau... "
-                "kita ngobrol santai aja ya? D-dingin kalau sendirian..."
+                "[senyum] Halo, Master. Aku Jane Doe. Ada yang bisa aku bantu, atau... "
+                "kita ngobrol santai aja ya? Jangan bikin aku bosan sendirian."
             )
 
         words = balasan.split(" ")

@@ -1,4 +1,4 @@
-"""Port CharacterVault dan ChatHistory dari C# HuoHuo.Core.Domain.
+"""Port CharacterVault dan ChatHistory dari C# Jane Doe.Core.Domain.
 
 Menyimpan dan membaca fakta jangka panjang Master, suasana hati (Mood),
 serta riwayat harian dari folder `silver_wolf_memory`.
@@ -45,7 +45,7 @@ class CharacterVault:
         if isi:
             return isi
         isi_fallback = self.baca("huohuo-persona.md")
-        return isi_fallback or "HuoHuo: gamer girl & hacker jenius."
+        return isi_fallback or "Jane Doe: agen independen & strategi siluman."
 
     def baca_fakta(self) -> List[str]:
         teks = self.baca("Fakta.md")
@@ -77,7 +77,7 @@ class CharacterVault:
             "kind: karakter\n"
             "wilayah: waifu\n"
             'name: "fakta-huohuo"\n'
-            'description: "Fakta yang HuoHuo ingat tentang Master"\n'
+            'description: "Fakta yang Jane Doe ingat tentang Master"\n'
             'project: "Desktop AI VTUBER"\n'
             f'updated: "{hari}"\n'
             "tags:\n"
@@ -89,7 +89,7 @@ class CharacterVault:
             '  - "[[Mood]]"\n'
             '  - "[[Riwayat]]"\n'
             "---\n\n"
-            "# Fakta yang HuoHuo ingat tentang Master\n\n"
+            "# Fakta yang Jane Doe ingat tentang Master\n\n"
             f"{isi}\n"
         )
         self.tulis("Fakta.md", konten)
@@ -143,7 +143,7 @@ class CharacterVault:
             "kind: karakter\n"
             "wilayah: waifu\n"
             'name: "mood-huohuo"\n'
-            'description: "Suasana hati HuoHuo saat ini"\n'
+            'description: "Suasana hati Jane Doe saat ini"\n'
             'project: "Desktop AI VTUBER"\n'
             f'updated: "{hari}"\n'
             "tags:\n"
@@ -155,7 +155,7 @@ class CharacterVault:
             '  - "[[Fakta]]"\n'
             '  - "[[Riwayat]]"\n'
             "---\n\n"
-            "# Suasana hati HuoHuo saat ini\n\n"
+            "# Suasana hati Jane Doe saat ini\n\n"
             + "\n".join(baris)
             + "\n"
         )
@@ -168,7 +168,7 @@ class CharacterVault:
         lama = self.baca(nama) or ""
         baris_lama = [b for b in lama.splitlines() if b.startswith("- ")]
         baris_lama.append(f"- [{jam}] Master: {user_msg}")
-        baris_lama.append(f"- [{jam}] HuoHuo: {assistant_msg}")
+        baris_lama.append(f"- [{jam}] Jane Doe: {assistant_msg}")
 
         konten = (
             "---\n"

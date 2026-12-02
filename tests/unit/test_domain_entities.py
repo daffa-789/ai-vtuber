@@ -66,6 +66,6 @@ def test_chat_message_entity():
 
 def test_character_entity():
     char = Character()
-    assert char.name == "HuoHuo"
+    assert char.name == "Jane Doe"
     persona = Persona(content="Gamer hacker")
     assert persona.version == "1.0"

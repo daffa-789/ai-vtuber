@@ -37,7 +37,7 @@ def test_markdown_vault_repository(tmp_path: Path):
 
     # 1. Default persona if absent
     persona = repo.load_persona()
-    assert "HuoHuo" in persona
+    assert "Jane Doe" in persona
 
     # 2. Write and load Fakta.md
     fakta_path = tmp_path / "Fakta.md"
@@ -60,7 +60,7 @@ def test_markdown_vault_repository(tmp_path: Path):
     assert len(riwayat_files) == 1
     history_text = riwayat_files[0].read_text(encoding="utf-8")
     assert "Master: Halo!" in history_text
-    assert "HuoHuo: [senyum] Halo juga Master!" in history_text
+    assert "Jane Doe: [senyum] Halo juga Master!" in history_text
 
 
 def test_webview_ui_adapter():

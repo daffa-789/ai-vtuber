@@ -1,7 +1,7 @@
 """Domain Service: ModeService.
 
 Mode percakapan ala RyzaChat: "santai" (chat biasa), "cerita" (merajut cerita/quest
-bareng), "imersif" (roleplay dalam dunia Xianzhou). Mode mengubah cara HuoHuo
+bareng), "imersif" (roleplay di New Eridu). Mode mengubah cara Jane Doe
 menjawab lewat direktif yang disuntik ke system prompt.
 """
 
@@ -34,14 +34,15 @@ _DIRECTIVE = {
         "adegan kecil (di mana, apa yang terjadi), majukan alurnya selangkah demi "
         "selangkah, dan akhiri dengan 'pancingan' supaya Master ikut bertindak "
         "(mis. 'Tiba-tiba ada suara di balik pintu... mau kamu buka?'). Boleh lebih "
-        "panjang (2-4 kalimat), tetap pakai suara gugup-mu. Pakai quest/aktivitas di "
-        "status sebagai benang merahnya."
+        "panjang (2-4 kalimat), tetap pakai gaya bicaramu yang tenang dan percaya diri. "
+        "Pakai quest/aktivitas di status sebagai benang merahnya."
     ),
     "imersif": (
-        "MODE IMERSIF: roleplay penuh di dalam dunia Xianzhou Luofu. Gambarkan suasana "
-        "secara indrawi (suara, cahaya, dinginnya malam, degup jantungmu), bereaksilah "
-        "seperti benar-benar hadir di sana bersama Master, tetap jadi HuoHuo yang penakut "
-        "tapi setia. Hidup dan emosional; jangan keluar karakter."
+        "MODE IMERSIF: roleplay penuh di kota New Eridu, Zenless Zone Zero. Gambarkan "
+        "suasana secara indrawi (lampu neon, suara mesin, hiruk-pikuk pasar, langkahmu "
+        "yang ringan), bereaksilah seperti benar-benar hadir di sana bersama Master, "
+        "tetap jadi Jane Doe yang tenang, cerdas, dan setia. Hidup dan emosional; "
+        "jangan keluar karakter."
     ),
 }
 
@@ -53,7 +54,7 @@ _MODE_CMD = re.compile(
 
 
 class ModeService:
-    """Helper untuk mode percakapan HuoHuo."""
+    """Helper untuk mode percakapan Jane Doe."""
 
     @staticmethod
     def normalize(mode: Optional[str]) -> str:
