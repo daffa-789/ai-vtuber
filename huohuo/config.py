@@ -156,8 +156,8 @@ class AppConfig:
 
     # ── Live2D Web UI ──
     live2d_model_path: Path = field(default_factory=lambda: resolve_path(
-        ROOT_DIR / "assets" / "live2d" / "huohuo" / "huohuo.model3.json",
-        ROOT_DIR / "AI Vtuber WINUI3" / "assets" / "live2d" / "huohuo" / "huohuo.model3.json",
+        ROOT_DIR / "assets" / "live2d" / "huohuo" / "简.model3.json",
+        ROOT_DIR / "AI Vtuber WINUI3" / "assets" / "live2d" / "huohuo" / "简.model3.json",
         require_file=True,
     ))
     ui_width: int = int(os.getenv("VTUBER_UI_WIDTH", "480"))

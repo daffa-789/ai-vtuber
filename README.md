@@ -181,34 +181,38 @@ kesamaan timbre. Skripnya disimpan di `scripts/spike_urvc/` — jalankan di mesi
 yang lebih besar sebelum memutuskan pindah. Jangan hapus `rvc-env` sebelum uji
 A/B selesai.
 
-## Sumber model & cara ganti karakter
+## Model yang terpasang: Jane Doe (Zenless Zone Zero)
 
-Nama berkas di repo masih `HuoHuo`, tetapi isinya berasal dari **Jane Doe
-(Zenless Zone Zero)**. Simpan tautan ini supaya bisa diunduh ulang atau diganti:
+Sejak 2 Des 2026 **suara dan avatar sudah benar-benar memakai Jane Doe**, bukan
+lagi aset HuoHuo lama. Nama folder masih `HuoHuo`/`huohuo` supaya tidak perlu
+mengubah banyak jalur, tetapi isinya berasal dari sumber di bawah.
 
-| Aset | Sumber | Berkas lokal | Catatan |
+| Aset | Sumber | Berkas lokal sekarang | Catatan |
 |---|---|---|---|
-| Suara RVC v2 · RMVPE · 250 epochs | `https://voice-models.com/model/8Nh1` · unduhan: `https://huggingface.co/Bandi00/Weights-Archive/resolve/main/Jane%20Doe%20(ZZZ)%20-%20Weights%20Model.zip?download=true` | `assets/rvc/HuoHuo/HuoHuo.pth` + `added_IVF273_Flat_nprobe_1_HuoHuo_v2.index` | Halaman voice-models kini "Model not found" dan tautan HF meminta login; simpan sebagai arsip referensi. Situs menyarankan pitch +8, sedangkan `.env` sekarang `VTUBER_RVC_TRANSPOSE=-2`. |
-| Avatar Live2D Jane Doe | `https://booth.pm/en/items/6235947` | `assets/live2d/huohuo/` | Gratis, kreator `bailyovo`, rilis 2024-10-29. Berkas unduhan `简__1_.rar` (~272,8 MB); BOOTH meminta login untuk unduh langsung. |
+| Suara RVC v2 · RMVPE | `https://voice-models.com/model/8Nh1` · unduhan: `https://huggingface.co/Bandi00/Weights-Archive/resolve/main/Jane%20Doe%20(ZZZ)%20-%20Weights%20Model.zip?download=true` · mirror asal: `https://models.weights.gg/cm2w0etog07qo6yf6469fwfdb.zip` | `assets/rvc/HuoHuo/HuoHuo.pth` (dari `model.pth`, sr 48000, epoch 13/23) + `added_IVF273_Flat_nprobe_1_HuoHuo_v2.index` (dari `model.index`, 37.947 vektor) | Halaman voice-models kini "Model not found" dan tautan HF butuh login. Situs menyarankan pitch +8; `.env` sekarang `VTUBER_RVC_TRANSPOSE=-2`. |
+| Avatar Live2D | `https://booth.pm/en/items/6235947` | `assets/live2d/huohuo/简.model3.json` + `简.moc3`, `简.8192/texture_00.png`, 10 ekspresi, `Scene1.motion3.json` | Gratis, kreator `bailyovo`, rilis 2024-10-29. Berkas unduhan `简__1_.rar` (~272,8 MB). |
+
+Aset lama (HuoHuo 40k/250 epochs + Live2D lama) dibackup di
+`tmp-ukur/backup-model-20261202/` — folder ini **di-ignore git**, jadi tidak ikut
+terunggah. Jangan dihapus sampai A/B suara selesai.
 
 ### Cara ganti nanti
 
-1. **Suara** — ekstrak zip HF, letakkan `.pth` dan `.index` di satu folder.
-   Nama default: `HuoHuo.pth` dan `added_IVF273_Flat_nprobe_1_HuoHuo_v2.index`.
-   Boleh ganti nama asal `.env` disesuaikan: `VTUBER_RVC_DIR`,
-   `VTUBER_RVC_MODEL` (tanpa `.pth`), dan `VTUBER_RVC_VERSI` (yang dipakai pola
-   `*{MODEL}_{VERSI}.index`). Setelah ubah `.env`, **restart `start_rvc.bat`**.
-2. **Avatar** — ekstrak RAR BOOTH. Paling aman: timpa isi
-   `assets/live2d/huohuo/` dengan berkas Jane Doe dan pertahankan nama
-   `huohuo.model3.json`, karena `huohuo/config.py` dan `huohuo/ui/server_statis.py`
-   mengarah ke folder itu. Kalau memakai folder nama baru, ubah keduanya
-   (`live2d_model_path` dan syarat `"huohuo" in self.path`).
-3. **Wajib: sesuaikan Live2D setelah ganti suara/karakter.** `huohuo/ui/static/app.js`
-   memetakan emosi ke ekspresi lama HuoHuo (`HUOHUO_EXPR`) dan motion
-   (`HUOHUO_MOTION`: `head`, `greeting`, `curious`, `spirit`, `sleepy`). Model baru
-   punya daftar ekspresi/motion berbeda — baca `*.model3.json`-nya, lalu samakan
-   nama ekspresi dan motion dengan tag emosi (`senyum`, `malu`, `kaget`, dll.).
-   Tanpa ini emosi tidak tampil atau salah wajah. Perbarui juga persona/nama di
-   prompt dan UI jika karakternya benar-benar berganti.
+1. **Suara** — ekstrak zip, letakkan `.pth` dan `.index` di satu folder. Nama
+   yang dibaca layanan: `HuoHuo.pth` dan `added_IVF273_Flat_nprobe_1_HuoHuo_v2.index`.
+   Boleh ganti asal `.env` disesuaikan: `VTUBER_RVC_DIR`, `VTUBER_RVC_MODEL`
+   (tanpa `.pth`), dan `VTUBER_RVC_VERSI` (pola `*{MODEL}_{VERSI}.index`).
+   Setelah ubah `.env`, **restart `start_rvc.bat`**.
+2. **Avatar** — ekstrak RAR BOOTH ke `assets/live2d/huohuo/`. `huohuo/config.py`
+   sekarang menunjuk ke `简.model3.json`; server statis menyajikan berkas dari
+   folder yang sama, jadi named file lain tidak perlu mengubah `server_statis.py`.
+   Kalau folder diganti nama, ubah `live2d_model_path` di `config.py`.
+3. **Wajib: sesuaikan Live2D setelah ganti suara/karakter.** Berkas `*.model3.json`
+   harus mendaftarkan `FileReferences.Expressions` dan `Motions`; berkas `.exp3.json`
+   yang hanya ada di folder tanpa didaftarkan tidak akan tampil. Di `app.js`,
+   `HUOHUO_EXPR` sekarang memetakan emosi Indonesia ke nama ekspresi Jane Doe
+   (`生气`, `泪`, `星星眼`, `白眼`, `脸红`, `爱心眼`) dan `HUOHUO_MOTION` ke `Scene1`.
+   Baca `*.model3.json` model baru dan samakan sebelum memakainya.
+   Perbarui juga persona/nama di prompt dan UI jika karakternya berganti.
 4. **Uji** — jalankan `python main.py`, coba ekspresi dan suara, lalu bandingkan
-   A/B sebelum menghapus `rvc-env`.
+   A/B sebelum membuang backup.

@@ -201,19 +201,17 @@ function setupHeadPat() {
 
 // ── Fungsi yang dipanggil dari Python / Bridge ──────────────────────────────
 
-// Pemetaan tag emosi -> ekspresi HuoHuo. Model hanya punya beberapa wajah/efek
-// (angry, cry, white_eyes, baozhen, qizi1=roh, qizi2=panji). Emosi tanpa wajah
-// khusus memakai wajah dasar (reset) supaya tidak salah tempel efek aneh.
+// Pemetaan tag emosi -> ekspresi model Jane Doe (简). Nama asli dipakai supaya
+// cocok dengan FileReferences.Expressions di 简.model3.json. Emosi tanpa wajah
+// khusus memakai wajah dasar (string kosong -> resetExpression).
 const HUOHUO_EXPR = {
-  sebal: "angry", sedih: "cry", kaget: "white_eyes", bingung: "baozhen",
-  semangat: "qizi2", senyum: "qizi2", goda: "qizi1",
-  malu: "qizi2", gugup: "white_eyes", takut: "white_eyes",
-  lelah: "wajah", netral: "wajah",
+  sebal: "生气", sedih: "泪", kaget: "星星眼", bingung: "白眼",
+  semangat: "星星眼", senyum: "脸红", goda: "爱心眼",
+  malu: "脸红", gugup: "白眼", takut: "白眼",
+  lelah: "", netral: "",
 };
 const HUOHUO_MOTION = {
-  kaget: "head", semangat: "greeting", senyum: "greeting",
-  goda: "curious", bingung: "curious", malu: "curious", gugup: "head",
-  takut: "spirit", lelah: "sleepy", sedih: "spirit",
+  senyum: "Scene1", semangat: "Scene1", kaget: "Scene1",
 };
 
 window.setExpression = function(name) {
