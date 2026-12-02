@@ -180,3 +180,35 @@ saat ini kehabisan RAM saat mengunduh ContentVec; belum ada kesimpulan soal
 kesamaan timbre. Skripnya disimpan di `scripts/spike_urvc/` — jalankan di mesin
 yang lebih besar sebelum memutuskan pindah. Jangan hapus `rvc-env` sebelum uji
 A/B selesai.
+
+## Sumber model & cara ganti karakter
+
+Nama berkas di repo masih `HuoHuo`, tetapi isinya berasal dari **Jane Doe
+(Zenless Zone Zero)**. Simpan tautan ini supaya bisa diunduh ulang atau diganti:
+
+| Aset | Sumber | Berkas lokal | Catatan |
+|---|---|---|---|
+| Suara RVC v2 · RMVPE · 250 epochs | `https://voice-models.com/model/8Nh1` · unduhan: `https://huggingface.co/Bandi00/Weights-Archive/resolve/main/Jane%20Doe%20(ZZZ)%20-%20Weights%20Model.zip?download=true` | `assets/rvc/HuoHuo/HuoHuo.pth` + `added_IVF273_Flat_nprobe_1_HuoHuo_v2.index` | Halaman voice-models kini "Model not found" dan tautan HF meminta login; simpan sebagai arsip referensi. Situs menyarankan pitch +8, sedangkan `.env` sekarang `VTUBER_RVC_TRANSPOSE=-2`. |
+| Avatar Live2D Jane Doe | `https://booth.pm/en/items/6235947` | `assets/live2d/huohuo/` | Gratis, kreator `bailyovo`, rilis 2024-10-29. Berkas unduhan `简__1_.rar` (~272,8 MB); BOOTH meminta login untuk unduh langsung. |
+
+### Cara ganti nanti
+
+1. **Suara** — ekstrak zip HF, letakkan `.pth` dan `.index` di satu folder.
+   Nama default: `HuoHuo.pth` dan `added_IVF273_Flat_nprobe_1_HuoHuo_v2.index`.
+   Boleh ganti nama asal `.env` disesuaikan: `VTUBER_RVC_DIR`,
+   `VTUBER_RVC_MODEL` (tanpa `.pth`), dan `VTUBER_RVC_VERSI` (yang dipakai pola
+   `*{MODEL}_{VERSI}.index`). Setelah ubah `.env`, **restart `start_rvc.bat`**.
+2. **Avatar** — ekstrak RAR BOOTH. Paling aman: timpa isi
+   `assets/live2d/huohuo/` dengan berkas Jane Doe dan pertahankan nama
+   `huohuo.model3.json`, karena `huohuo/config.py` dan `huohuo/ui/server_statis.py`
+   mengarah ke folder itu. Kalau memakai folder nama baru, ubah keduanya
+   (`live2d_model_path` dan syarat `"huohuo" in self.path`).
+3. **Wajib: sesuaikan Live2D setelah ganti suara/karakter.** `huohuo/ui/static/app.js`
+   memetakan emosi ke ekspresi lama HuoHuo (`HUOHUO_EXPR`) dan motion
+   (`HUOHUO_MOTION`: `head`, `greeting`, `curious`, `spirit`, `sleepy`). Model baru
+   punya daftar ekspresi/motion berbeda — baca `*.model3.json`-nya, lalu samakan
+   nama ekspresi dan motion dengan tag emosi (`senyum`, `malu`, `kaget`, dll.).
+   Tanpa ini emosi tidak tampil atau salah wajah. Perbarui juga persona/nama di
+   prompt dan UI jika karakternya benar-benar berganti.
+4. **Uji** — jalankan `python main.py`, coba ekspresi dan suara, lalu bandingkan
+   A/B sebelum menghapus `rvc-env`.
