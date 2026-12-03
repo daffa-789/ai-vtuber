@@ -183,6 +183,37 @@ kesamaan timbre. Skripnya disimpan di `scripts/spike_urvc/` — jalankan di mesi
 yang lebih besar sebelum memutuskan pindah. Jangan hapus `rvc-env` sebelum uji
 A/B selesai.
 
+### Arahan Master (3 Des 2026): migrasi ke `ultimate-rvc`
+
+Master memutuskan target jangka panjangnya **migrasi ke `ultimate-rvc`**, bukan
+mempertahankan fairseq, karena fairseq sudah tidak aktif dan mesin berikutnya
+diperkirakan baru dibeli beberapa tahun lagi. Fakta yang sudah diverifikasi:
+
+- Repo `https://github.com/JackismyShephard/ultimate-rvc` — MIT, tidak
+  diarsipkan, ~350 star, commit terakhir Okt 2026; paket PyPI `ultimate-rvc`
+  versi 0.6.0 mensyaratkan Python `>=3.12,<3.14`.
+- Dependensinya `transformers==4.57.3` + `faiss-cpu==1.13.1`, **tanpa fairseq**.
+  Dokumentasinya menyebut model RVC `.pth` dengan `.index` opsional bisa
+  dimuat/dupload, jadi berkas Jane Doe yang ada seharusnya bisa dipakai ulang.
+- Parameter proyek sudah disamakan di `scripts/spike_urvc/uji_urvc.py`
+  (pitch `-2`, `f0_method=rmvpe`, `index_rate=0.6`, `protect=0.6`,
+  `volume_envelope=0.8`, embedder `contentvec`).
+
+**Risiko yang belum tertutup:** kompatibilitas checkpoint v2 dan kesamaan
+timbre terhadap jalur lama **belum teruji** — spike berhenti saat mengunduh
+ContentVec karena RAM habis. Jadi ini tidak menghapus jalur lama dari kode
+sebelum A/B selesai; setup lama tetap bisa dibangun ulang dari bagian
+"Setup dari nol di laptop baru" di bawah.
+
+**Rencana di laptop baru:** siapkan venv Python 3.12, pasang torch CPU lalu
+`ultimate-rvc==0.6.0`, unduh ContentVec lebih dulu ke `tmp-ukur/urvc-models/`
+dengan sengaja (supaya progres terlihat), jalankan `uji_urvc.py`, lalu
+bandingkan dengan WAV hasil jalur lama memakai `bandingkan_suara.py` **dan**
+dengarkan langsung. Kalau timbre diterima Master, baru `rvc/rvc_service.py`
+ditulis ulang ke `VoiceConverter`, `rvc-env` + Python 3.10 + fairseq dicabut
+dari README/`rvc-requirements.txt`, dan `VTUBER_RVC_*` dipetakan ke argumen
+`convert_audio`.
+
 ## Model yang terpasang: Jane Doe (Zenless Zone Zero)
 
 Sejak 2 Des 2026 **suara dan avatar sudah benar-benar memakai Jane Doe**, bukan
