@@ -220,3 +220,49 @@ terunggah. Jangan dihapus sampai A/B suara selesai.
    Perbarui juga persona/nama di prompt dan UI jika karakternya berganti.
 4. **Uji** — jalankan `python main.py`, coba ekspresi dan suara, lalu bandingkan
    A/B sebelum membuang backup.
+
+## 🧹 Checklist sebelum menghapus model (3 Des 2026)
+
+Kode aplikasi sudah ter-push ke GitHub (`origin/daffa-789/ai-vtuber`,
+`main` sinkron sebelum checklist ini ditambahkan). Checklist ini sendiri baru
+tersimpan lokal — lakukan commit/push dulu kalau kamu berencana menghapus
+seluruh folder proyek. **Semua berkas di tabel ini di-ignore Git** — setelah
+dihapus tidak bisa dikembalikan dengan `git checkout`, harus diunduh ulang
+dari sini.
+
+| Aset lokal | Ukuran | Sumber / cara pulihkan | Dipakai oleh |
+|---|---|---|---|
+| `model/Qwen3.5-4B-Deckard-HERETIC-UNCENSORED-Thinking.Q4_K_M.gguf` | 2,52 GiB | `https://huggingface.co/mradermacher/Qwen3.5-4B-Deckard-HERETIC-UNCENSORED-Thinking-GGUF/resolve/main/Qwen3.5-4B-Deckard-HERETIC-UNCENSORED-Thinking.Q4_K_M.gguf`. SHA-256 berkas lokal `8e5f23331e3a17d921c7e18b9cd374d1c02d421b63e2527382c8787024efea75` **sama persis** dengan LFS repo — sumber terkonfirmasi. | `start_llm.bat` |
+| `tools/llama.cpp/llama-server.exe` | zip 24 MB | `https://github.com/ggml-org/llama.cpp/releases/download/b11822/llama-b11822-bin-win-cpu-x64.zip`, ekstrak ke `tools\llama.cpp`. Jangan ganti ke build Vulkan (sudah diuji lebih lambat). | `start_llm.bat` |
+| `assets/rvc/HuoHuo/HuoHuo.pth` + `added_IVF273_Flat_nprobe_1_HuoHuo_v2.index` | 55 + 115 MiB | Tautan HF/mirror di tabel "Model yang terpasang" di atas. | layanan RVC |
+| `assets/model-dasar/hubert_base.pt`, `rmvpe.pt`, `rmvpe.onnx` | 181 + 173 + 345 MiB | `https://huggingface.co/lj1995/VoiceConversionWebUI/resolve/main/<nama_berkas>` — ketiganya ada dan ukurannya cocok. | RVC (`VTUBER_RVC_F0=rmvpe`) |
+| `assets/supertonic-3/` | ~396 MB | `python scripts/download_supertonic3.py` (repo `supertone-oss-archive/supertonic-3`, revisi pin `aafc6e32416a594460b32413efc49d7fe4ce6d46`). | TTS utama |
+| `assets/piper/id_ID-news_tts-medium.onnx` + `.onnx.json` | 60 MiB + 5 KB | `https://huggingface.co/rhasspy/piper-voices/resolve/main/id/id_ID/news_tts/medium/<nama_berkas>` (perhatikan path-nya `id/id_ID/news_tts/medium`). | TTS cadangan |
+| `assets/live2d/huohuo/` | ~56 MB | `https://booth.pm/en/items/6235947`, arsip `简__1_.rar` (bailyovo, gratis). Ingat daftarkan `Expressions`/`Motions` di `简.model3.json` jika model diganti. | avatar |
+| `rvc-env/` | lokal | `uv venv rvc-env --python 3.10` lalu pasang deps RVC/fairseq. Kalau Python 3.10 dasar hilang: `uv python install 3.10` (torch tidak perlu dipasang ulang). | layanan RVC |
+
+**Setting sudah lengkap tercatat:** `.env` aktif berisi 25 kunci dan **semuanya
+masih sama dengan default** di `.env.example`; jadi `.env.example` adalah satu
+sumber kebenaran. Yang paling menentukan hasil: `VTUBER_RVC_MODEL=HuoHuo`,
+`VTUBER_RVC_VERSI=v2`, `VTUBER_RVC_TRANSPOSE=-2` (bukan +8 seperti saran situs
+model), `VTUBER_RVC_F0=rmvpe`, `VTUBER_RVC_INDEKS_LAJU=0.6`, `VTUBER_RVC_EQ*=ya`,
+`VTUBER_TTS_RANTAI=supertonic,piper`, `VTUBER_SUPERTONIC_VOICE=F2`,
+`VTUBER_SUPERTONIC_STEPS=8`, `VTUBER_SUPERTONIC_SPEED=0.94`,
+`VTUBER_RVC_IDLE_HAPUS=180`, `VTUBER_RVC_CPU_THREADS=4`. Kunci
+`GOOGLE_API_KEY` yang masih ada di `.env` adalah sisa lama dan **tidak dibaca
+kode** — bukan requirement. Setting di luar `.env`: parameter di `start_llm.bat`
+(ctx 4096, `-ngl 0`, 4 thread, port 8080, `-ctk/-ctv q8_0`, `--reasoning off`),
+`live2d_model_path` di `huohuo/config.py`, pemetaan `HUOHUO_EXPR`/`HUOHUO_MOTION`
+di `huohuo/ui/static/app.js`, daftar ekspresi di `简.model3.json`, dan `unquote()`
+di `server_statis.py`.
+
+**Sebelum hapus:** `tmp-ukur/backup-model-20261202/` berisi suara + avatar lama
+(di-ignore git) dan uji A/B `ultimate-rvc` belum selesai — jangan buang kalau
+ingin membandingkan. Sebaliknya `.spike-urvc/` (~2 GB, juga di-ignore) tidak
+dipakai aplikasi dan boleh dihapus kapan saja. Kalau mau tetap ringan tanpa RVC,
+set `VTUBER_RVC=tidak` di `.env` **sebelum** menghapus model RVC; kalau RVC aktif
+tetapi filenya hilang, balasan sengaja ditahan (tidak dibunyikan).
+
+Catatan RAM vs disk: menghapus berkas model membebaskan **disk**, bukan RAM
+selama proses masih hidup. Untuk RAM, tutup `llama-server`, proses Python RVC,
+dan jendela WebView2; layanan RVC sendiri sudah berhenti setelah 180 dtk idle.
