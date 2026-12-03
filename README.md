@@ -266,3 +266,45 @@ tetapi filenya hilang, balasan sengaja ditahan (tidak dibunyikan).
 Catatan RAM vs disk: menghapus berkas model membebaskan **disk**, bukan RAM
 selama proses masih hidup. Untuk RAM, tutup `llama-server`, proses Python RVC,
 dan jendela WebView2; layanan RVC sendiri sudah berhenti setelah 180 dtk idle.
+
+## 🧰 Setup dari nol di laptop baru
+
+Kode, konfigurasi contoh, skrip unduh, dan wheel `fairseq` sudah ada di GitHub.
+Berkas model serta `rvc-env` tidak ikut (di-ignore) dan dibangun ulang seperti
+ini, berurutan:
+
+```powershell
+git clone https://github.com/daffa-789/ai-vtuber.git
+cd ai-vtuber
+
+# 1. Python aplikasi (3.12) + dependensi. Commit supertonic sudah pin di pyproject.toml.
+uv python install 3.12
+uv pip install --python (uv python find 3.12) -e ".[dev]"
+
+# 2. Model TTS Supertonic 3 (~415 MB, sekali saja).
+& (uv python find 3.12) scripts\download_supertonic3.py
+
+# 3. Lingkungan RVC terpisah: Python 3.10, torch CPU, lalu wheel + paket RVC.
+uv python install 3.10
+uv venv rvc-env --python 3.10
+uv pip install --python rvc-env\Scripts\python.exe torch==2.4.1+cpu torchaudio==2.4.1+cpu --index-url https://download.pytorch.org/whl/cpu
+uv pip install --python rvc-env\Scripts\python.exe -r rvc-requirements.txt
+
+# 4. Salin/unduh berkas model sesuai tabel checklist ke path persisnya, lalu:
+Copy-Item .env.example .env
+.\start_llm.bat          # tunggu "listening" di :8080
+.\start_rvc.bat          # opsional; :8081
+python main.py           # jendela avatar :8990
+python -m pytest tests/ -q
+```
+
+`rvc-requirements.txt` memakai wheel `rvc-wheels/fairseq-0.12.2-cp310-cp310-win_amd64.whl`
+yang **ikut ter-commit** (12 MB) supaya tidak perlu build fairseq dari sumber.
+Kalau `rvc-env\Scripts\python.exe` error "uv trampoline failed to spawn",
+Python 3.10 dasarnya hilang — cukup `uv python install 3.10`.
+
+Yang **sengaja tidak ada di GitHub** dan perlu disalin manual kalau ingin
+dipertahankan: `silver_wolf_memory/` (riwayat/memori pribadi, sensitif), `.env`
+(salin dari `.env.example`; semua nilainya default), `outputs/`, `data/`, dan
+`tmp-ukur/backup-model-20261202/` (backup suara + avatar lama). Piper juga
+opsional: kalau tidak memasang executable Piper, Supertonic tetap jadi TTS utama.

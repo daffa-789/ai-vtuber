@@ -1,0 +1,17 @@
+# Dependensi inti untuk lingkungan RVC terpisah (Python 3.10 + Windows).
+# Cara pakai ada di README bagian "Setup dari nol di laptop baru".
+#
+# --find-links menunjuk ke wheel fairseq yang dikirim bersama repo, supaya tidak
+# perlu membangun fairseq dari sumber di mesin baru.
+--find-links rvc-wheels
+
+fairseq==0.12.2
+rvc-python==0.1.5
+faiss-cpu==1.8.0.post1
+numpy==1.23.5
+
+# Versi lain yang terpasang di mesin lama (3 Des 2026), sebagai acuan jika ada
+# yang perlu diselidiki: torch 2.4.1+cpu, torchaudio 2.4.1+cpu,
+# scipy 1.15.3, librosa 0.11.0, soundfile 0.14.0, torchcrepe 0.0.24,
+# pyworld 0.3.5, praat-parselmouth 0.4.7, resampy 0.4.3,
+# huggingface_hub 2.2.0, requests 2.34.2.
