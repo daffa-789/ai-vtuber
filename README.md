@@ -300,6 +300,11 @@ python -m pytest tests/ -q
 
 `rvc-requirements.txt` memakai wheel `rvc-wheels/fairseq-0.12.2-cp310-cp310-win_amd64.whl`
 yang **ikut ter-commit** (12 MB) supaya tidak perlu build fairseq dari sumber.
+Fairseq **masih dipakai jalur produksi**: `rvc/rvc_service.py` memanggil
+`rvc_python` + `hubert_base.pt` untuk mengekstrak fitur; `.pth` dan `.index`
+hanya bobot + indeks. Jalur `transformers` tanpa fairseq baru ada di spike
+`scripts/spike_urvc/` dan uji A/B-nya belum selesai — jangan hapus `rvc-env`
+atau menganggap fairseq usang sebelum perbandingan timbre selesai.
 Kalau `rvc-env\Scripts\python.exe` error "uv trampoline failed to spawn",
 Python 3.10 dasarnya hilang — cukup `uv python install 3.10`.
 
